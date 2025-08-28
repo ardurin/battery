@@ -55,17 +55,17 @@ static inline void console() {
 }
 
 static inline void notification() {
-	if (DBUS_connect() < 0) {
-		fprintf(stderr, "Error: failed to open D-Bus connection\n");
-		return;
-	}
 	Battery battery = get_battery();
 	if (battery.status == DISCHARGING && battery.power < 15) {
+		if (DBUS_connect() < 0) {
+			fprintf(stderr, "Error: failed to open D-Bus connection\n");
+			return;
+		}
 		if (DBUS_notification(battery.power) < 0) {
 			fprintf(stderr, "Error: failed to send notification\n");
 		}
+		DBUS_disconnect();
 	}
-	DBUS_disconnect();
 }
 
 int main(int size, char **arguments) {
